@@ -840,9 +840,9 @@
       if (!ways.length) ways.push('바둑판에서 바로 선택');
       const device = /Mobi|Android|iPhone/i.test(navigator.userAgent) ? '휴대폰' : '컴퓨터';
       const end = state.finishedBy ? `${state.finishedBy} ${sec1(state.tEnd)}` : '';
-      return [TESTER, `첫 저장까지 ${sec1(state.tSave)}`, end, `${keep.length}장 저장(${state.saveRounds || 0}번에 나눠)`, state.permanentlyClearedCount ? `남은 ${state.permanentlyClearedCount}장 지움(${sec1(state.tDelete)})` : '안 고른 사진 안 지움', state.trashedReceived ? `휴지통으로 ${state.trashedReceived}장 지움` : '', state.trashedAlbum ? `앨범에서 ${state.trashedAlbum}장 지움` : '', ways.join(', '), confusionText(), device].filter(Boolean).join(' | ');
+      return [TESTER, state.phoneUser ? `${state.phoneUser} 사용자` : '', `첫 저장까지 ${sec1(state.tSave)}`, end, `${keep.length}장 저장(${state.saveRounds || 0}번에 나눠)`, state.permanentlyClearedCount ? `남은 ${state.permanentlyClearedCount}장 지움(${sec1(state.tDelete)})` : '안 고른 사진 안 지움', state.trashedReceived ? `휴지통으로 ${state.trashedReceived}장 지움` : '', state.trashedAlbum ? `앨범에서 ${state.trashedAlbum}장 지움` : '', ways.join(', '), confusionText(), device].filter(Boolean).join(' | ');
     }
-    const SCREEN_NAMES = { camera: '카메라', album: '앨범', received: '받은 사진', viewer: '크게 보기', duel: '베스트 컷', complete: '완료', 'bundle-detail': '제주 앨범', compare: '비교', review: '검토', 'other-album': '다른 앨범' };
+    const SCREEN_NAMES = { camera: '카메라', album: '갤러리', received: '받은 사진', viewer: '크게 보기', duel: '베스트 컷', complete: '완료', 'bundle-detail': '제주 앨범', compare: '비교', review: '검토', 'other-album': '다른 앨범' };
     function visitScreen(name) {
       const u = state.ux;
       const last = u.path[u.path.length - 1];
@@ -859,7 +859,7 @@
       const last = u.path[u.path.length - 1];
       if (last) dw[last] = (dw[last] || 0) + (Date.now() - u.at);
       const longest = Object.entries(dw).filter(([k]) => k !== '완료').sort((a, b) => b[1] - a[1])[0];
-      const miss = u.miss ? `헛탭 ${u.miss}번(${[...new Set(u.missWhat)].slice(0, 5).join(', ')})` : '헛탭 0번';
+      const miss = u.miss ? `헛탭 ${u.miss}번(${[...new Set(u.missWhat)].slice(0, 8).join(', ')})` : '헛탭 0번';
       const path = u.path.length > 25 ? u.path.slice(0, 25).join('>') + '>…' : u.path.join('>');
       return [
         `탭 ${u.taps}번`, miss, `되돌아감 ${u.back}번`, `선택 바꿈 ${state.selectionChanges}번`,
@@ -2146,7 +2146,11 @@
             <p class="text-[20px] font-bold text-[#1C1C1E] mt-1 leading-snug">사진을 5장 이상 찍어 주세요.<br>그 뒤 친구가 보낸 사진이 도착하면, 마음에 드는 것만 골라 저장해 주세요.</p>
           </div>
           <p class="text-[13.5px] text-[#6C6C70] text-center pb-3">미션을 마치면 ‘테스트 끝내기’를 눌러 주세요.</p>
-          <button data-action="start-test" type="button" class="w-full h-12 rounded-full bg-[#007AFF] text-white text-[16px] font-semibold">시작하기</button>
+          <p class="text-[15px] font-semibold text-[#1C1C1E] text-center pb-3">평소 쓰는 폰을 골라 시작해 주세요</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button data-action="start-test" data-phone="아이폰" type="button" class="h-12 rounded-full bg-[#007AFF] text-white text-[16px] font-semibold">아이폰</button>
+            <button data-action="start-test" data-phone="갤럭시" type="button" class="h-12 rounded-full bg-[#007AFF] text-white text-[16px] font-semibold">갤럭시</button>
+          </div>
         </div>
       `;
     }
@@ -3036,7 +3040,8 @@
         u.miss += 1;
         const img = e.target.closest('img');
         const t = img ? '사진' : (e.target.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 10);
-        u.missWhat.push(t || '빈 곳');
+        const where = u.path[u.path.length - 1] || '첫 화면';
+        u.missWhat.push(`${where}: ${t || '빈 곳'}`);
       }
     }, true);
 
@@ -3086,6 +3091,7 @@
       if (action === 'enter-received' && document.getElementById('push-banner-btn')) hidePushBanner();
 
       if (action === 'start-test') {
+        state.phoneUser = btn.dataset.phone || '';
         state.ux = { taps: 0, miss: 0, missWhat: [], path: [], back: 0, at: Date.now(), dwell: {} };
         state.screen = 'camera';
         render();
