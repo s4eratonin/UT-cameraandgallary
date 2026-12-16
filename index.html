@@ -974,7 +974,7 @@
         render();
       });
       if (bannerTimeout) clearTimeout(bannerTimeout);
-      bannerTimeout = setTimeout(hidePushBanner, 4000);
+      bannerTimeout = setTimeout(hidePushBanner, 2000);
     }
 
     function hidePushBanner() {
@@ -1670,7 +1670,7 @@
                 <p class="text-[12.5px] text-[#6C6C70] mt-0.5">${keep.length}장 저장함</p>
               </div>
               <div class="flex items-center gap-1 shrink-0">
-                <button data-action="open-delete" type="button" class="h-11 px-3 text-[14px] text-[#FF3B30]">지우기</button>
+                <button data-action="open-delete" type="button" class="h-11 px-4 rounded-full bg-[#FF3B30]/10 text-[14px] font-semibold text-[#FF3B30]">지우기</button>
                 <button data-action="enter-received" type="button" class="h-11 px-4 rounded-full bg-white text-[14px] font-semibold text-[#007AFF]">더 고르기</button>
               </div>
             </div>
@@ -2077,7 +2077,7 @@
         .map(b => ({ title: b.title.replace(' (AirDrop)', ''), items: state.photos.filter(p => p.burstId === b.id && !p.saved) }))
         .filter(g => g.items.length > 0);
       const single = state.photos.filter(p => !p.burstId && !p.saved);
-      if (single.length) groups.push({ title: '그 밖의 사진', items: single });
+      if (single.length) groups.push({ title: '따로 찍은 사진', items: single });
       return groups;
     }
 
@@ -2108,7 +2108,7 @@
               <section>
                 <div class="flex items-center justify-between px-4 pt-3 pb-1">
                   <h3 class="text-[13px] font-semibold text-[#1C1C1E]">${g.title} <span class="font-normal text-[#6C6C70]">${g.items.length}</span></h3>
-                  ${g.items.length >= 2 && g.title !== '그 밖의 사진' ? `<button data-action="start-duel" data-group="${gi}" type="button" class="h-11 -mr-1 px-1 text-[13px] text-[#007AFF]">베스트 컷 고르기</button>` : ''}
+                  ${g.items.length >= 2 && g.title !== '따로 찍은 사진' ? `<button data-action="start-duel" data-group="${gi}" type="button" class="h-11 -mr-1 px-1 text-[13px] text-[#007AFF]">베스트 컷 고르기</button>` : '<span class="h-11"></span>'}
                 </div>
                 <div class="grid grid-cols-3 gap-[2px]">
                   ${g.items.map(p => renderGridTile(p, sel)).join('')}
@@ -3083,6 +3083,7 @@
       const btn = e.target.closest('[data-action]');
       if (!btn) return;
       const action = btn.dataset.action;
+      if (action === 'enter-received' && document.getElementById('push-banner-btn')) hidePushBanner();
 
       if (action === 'start-test') {
         state.ux = { taps: 0, miss: 0, missWhat: [], path: [], back: 0, at: Date.now(), dwell: {} };
