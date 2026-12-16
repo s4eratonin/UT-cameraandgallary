@@ -149,7 +149,7 @@
 <body class="min-h-screen flex flex-col lg:flex-row items-center lg:items-start justify-center gap-6 p-0 sm:p-6">
 
   <!-- LEFT: Guide, Concept, Simulation Controls & Live UT Metrics -->
-  <aside class="order-2 lg:order-1 w-full max-w-[393px] lg:w-[356px] lg:sticky lg:top-6 bg-white sm:rounded-[28px] shadow-sm border border-black/5 p-5 flex flex-col gap-4 mb-8 lg:mb-0">
+  <aside class="hidden sm:flex order-2 lg:order-1 w-full max-w-[393px] lg:w-[356px] lg:sticky lg:top-6 bg-white sm:rounded-[28px] shadow-sm border border-black/5 p-5 flex-col gap-4 mb-8 lg:mb-0">
     <div>
       <div class="flex items-center justify-between gap-2 mb-1.5">
         <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#007AFF]/10 text-[#007AFF] text-[11px] font-semibold">
@@ -256,7 +256,7 @@
   </aside>
 
   <!-- RIGHT: iPhone 16 Pro Prototype Shell -->
-  <main id="iphone-shell" class="order-1 lg:order-2 w-full max-w-[393px] min-h-screen sm:min-h-0 sm:h-[836px] bg-black sm:rounded-[48px] iphone-shell flex flex-col overflow-hidden relative shrink-0 transition-colors duration-200">
+  <main id="iphone-shell" class="order-1 lg:order-2 w-full max-w-[393px] h-[100dvh] sm:h-[836px] bg-black sm:rounded-[48px] iphone-shell flex flex-col overflow-hidden relative shrink-0 transition-colors duration-200">
 
     <!-- iOS Status Bar + Dynamic Island -->
     <div id="ios-status-bar" class="hidden sm:grid grid-cols-3 items-center px-7 pt-3.5 pb-2 shrink-0 select-none z-30 transition-colors duration-200">
@@ -2790,12 +2790,15 @@
     }
 
     let lastRenderedRoute = '';
+    const scrollMemo = {};
     function render() {
       syncChromeTheme();
       const root = document.getElementById('app-root');
       if (!root) return;
       const routeKey = `${state.screen}:${state.activeBundleId || ''}:${state.activeOtherAlbum || ''}:${state.otherAlbumPreview ? state.otherAlbumPreview.id : ''}`;
       const routeChanged = routeKey !== lastRenderedRoute;
+      // keep each screen's scroll position (a re-render must not jump to the top)
+      if (lastRenderedRoute) scrollMemo[lastRenderedRoute] = [...root.querySelectorAll('.overflow-y-auto, .overflow-x-auto')].map(el => [el.scrollTop, el.scrollLeft]);
       lastRenderedRoute = routeKey;
 
       if (state.screen === 'intro') root.innerHTML = renderIntroScreen();
@@ -2811,6 +2814,8 @@
       else if (state.screen === 'duel') root.innerHTML = renderDuelScreen();
       if (state.screen !== 'intro') visitScreen(SCREEN_NAMES[state.screen] || state.screen);
       if (state.screen === 'complete' && !state.resultSent) sendResult();
+      const memo = scrollMemo[routeKey];
+      if (memo && state.screen !== 'viewer') root.querySelectorAll('.overflow-y-auto, .overflow-x-auto').forEach((el, i) => { if (memo[i]) { el.scrollTop = memo[i][0]; el.scrollLeft = memo[i][1]; } });
       if (state.screen === 'viewer') setupViewer();
 
       if (routeChanged && root.firstElementChild) {
@@ -2820,6 +2825,7 @@
     }
 
     function resetPrototype() {
+      for (const k in scrollMemo) delete scrollMemo[k];
       state.m = { viewer: 0, best: 0, saveAll: false };
       state.resultSent = false;
       state.ux = { taps: 0, miss: 0, missWhat: [], path: [], back: 0, at: Date.now(), dwell: {} };
@@ -2904,6 +2910,16 @@
         u.missWhat.push(t || '빈 곳');
       }
     }, true);
+
+    function fitPhone() {
+      const shell = document.getElementById('iphone-shell');
+      if (!shell) return;
+      if (window.innerWidth < 640) { shell.style.zoom = ''; return; }
+      const z = Math.min(1, (window.innerHeight - 48) / 836);
+      shell.style.zoom = z < 1 ? z.toFixed(3) : '';
+    }
+    fitPhone();
+    window.addEventListener('resize', fitPhone);
 
     // --- Event Delegation ---
     document.getElementById('app-root').addEventListener('click', (e) => {
