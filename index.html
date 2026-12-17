@@ -2968,7 +2968,8 @@
               <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7.5"/></svg>
             </div>
             <h2 class="text-[22px] font-bold text-[#1C1C1E] mt-5">사진 ${state.lastSaved || 0}장 저장됨</h2>
-            ${remaining > 0 ? `<p class="text-[15px] text-[#6C6C70] mt-2">나머지 ${remaining}장은 임시 보관함에 있습니다.</p><button data-action="open-delete" type="button" class="mt-4 h-11 px-5 rounded-full bg-[#FF3B30]/10 text-[15px] font-semibold text-[#FF3B30] inline-flex items-center gap-1.5"><svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h12"/><path d="M8 6V4.5h4V6"/><path d="M5.5 6l.8 10h7.4l.8-10"/></svg>나머지 ${remaining}장 삭제</button>` : ''}
+            <p class="text-[15px] text-[#3A3A3C] mt-2 leading-snug"><span class="font-semibold text-[#1C1C1E]">제주 · 12월 3일</span> 앨범에 저장되었습니다.</p>
+            ${remaining > 0 ? `<p class="text-[15px] text-[#6C6C70] mt-1">나머지 ${remaining}장은 임시 보관함에 있습니다.</p><button data-action="open-delete" type="button" class="mt-4 h-11 px-5 rounded-full bg-[#FF3B30]/10 text-[15px] font-semibold text-[#FF3B30] inline-flex items-center gap-1.5"><svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h12"/><path d="M8 6V4.5h4V6"/><path d="M5.5 6l.8 10h7.4l.8-10"/></svg>나머지 ${remaining}장 삭제</button>` : ''}
           </div>
           <div class="space-y-2">
             <button data-action="open-bundle" data-bundle="jeju" type="button" class="w-full h-12 rounded-full bg-[#007AFF] text-white text-[16px] font-semibold">저장한 사진 보기</button>
