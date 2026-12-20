@@ -159,16 +159,14 @@
     })();
   </script>
 </head>
-<body class="min-h-screen flex flex-col lg:flex-row items-center lg:items-start justify-center gap-0 sm:gap-6 p-0 sm:p-6">
+<body class="min-h-screen flex flex-col items-center sm:justify-center gap-0 p-0 sm:p-6">
 
   <!-- LEFT: Guide, Concept, Simulation Controls & Live UT Metrics -->
   <aside class="hidden sm:flex order-2 lg:order-1 w-full max-w-[393px] lg:w-[356px] lg:sticky lg:top-6 bg-white sm:rounded-[28px] shadow-sm border border-black/5 p-5 flex-col gap-4 mb-8 lg:mb-0">
     <div>
       <div class="flex items-center justify-between gap-2 mb-1.5">
 <span></span>
-        <button id="reset-all-side-btn" type="button" class="text-[12px] font-semibold text-[#007AFF] hover:bg-[#007AFF]/10 px-2.5 py-1 rounded-full transition">
-          처음부터 다시
-        </button>
+
       </div>
       <h1 class="text-[18px] font-bold text-[#1C1C1E] tracking-tight leading-snug">
         카메라 · 갤러리 리디자인
@@ -254,7 +252,8 @@
     </div>
   </aside>
   <script>
-    if (!new URLSearchParams(location.search).has('admin')) document.querySelectorAll('[data-admin]').forEach(el => el.style.display = 'none');
+    if (!new URLSearchParams(location.search).has('admin')) document.querySelectorAll('aside,[data-admin]').forEach(el => el.style.display = 'none');
+    else document.body.classList.add('lg:flex-row', 'lg:items-start', 'sm:gap-6');
   </script>
 
   <!-- UT: finish the mission (mobile: thin bar above the phone screen) -->
@@ -262,6 +261,8 @@
     <span class="finish-ui invisible flex items-center gap-2"><span class="text-[13px] text-white/70">마쳤다면</span><button data-finish type="button" class="h-8 px-3.5 rounded-full bg-white text-[#1C1C1E] text-[13px] font-bold">테스트 끝내기</button></span>
   </div>
   <button data-finish type="button" class="finish-ui invisible hidden sm:flex fixed right-6 bottom-6 z-[60] h-12 px-5 rounded-full bg-[#1C1C1E] text-white text-[14px] font-bold items-center shadow-lg">테스트 끝내기</button>
+
+  <button id="reset-all-side-btn" type="button" class="hidden sm:flex fixed left-6 bottom-6 z-[60] h-12 px-5 rounded-full bg-white text-[#1C1C1E] text-[14px] font-semibold items-center border border-black/10 shadow-sm hover:bg-[#F2F2F7] transition">처음부터 다시</button>
 
   <!-- RIGHT: iPhone 16 Pro Prototype Shell -->
   <main id="iphone-shell" class="order-1 lg:order-2 w-full max-w-[393px] h-[calc(100dvh-44px)] sm:h-[836px] bg-black sm:rounded-[48px] iphone-shell flex flex-col overflow-hidden relative shrink-0 transition-colors duration-200">
